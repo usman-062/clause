@@ -12,16 +12,18 @@ async def lifespan(app: FastAPI):
     yield
     app.state.agent.close()
 
+
 app = FastAPI(title="Clause AI APIs", lifespan=lifespan)
 
 
 @app.get("/")
-def health():
+async def health():
     return {"status": "ok"}
 
+
 @app.post("/ask", response_model=AgentReply)
-def ask_query(body: AskRequest, req: Request) -> AgentReply:
-    return req.app.state.agent.ask(body.question)
+async def ask_query(body: AskRequest, req: Request, thread_id) -> AgentReply:
+    return await req.app.state.agent.ask(body.question)
 
 
 # cd api
